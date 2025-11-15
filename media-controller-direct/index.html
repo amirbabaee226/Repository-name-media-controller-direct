@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Controller Pro</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0f3460">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 180, 219, 0.3));
+        }
+
+        h1 {
+            color: white;
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* کنترلر اصلی */
+        .media-controller {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ردیف اول - دکمه‌های اصلی */
+        .main-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* ردیف دوم - کنترل صدا */
+        .volume-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* ردیف سوم - ناوبری */
+        .nav-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        /* استایل دکمه‌ها */
+        .media-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .media-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .media-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .media-btn:hover::before {
+            opacity: 1;
+        }
+
+        .media-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* استایل‌های خاص برای هر دکمه */
+        .play-btn { background: linear-gradient(135deg, #00b09b, #96c93d); }
+        .pause-btn { background: linear-gradient(135deg, #ff9a9e, #fad0c4); }
+        .stop-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+        .next-btn { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+        .prev-btn { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+        .volup-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .voldown-btn { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .mute-btn { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+
+        .btn-text {
+            font-size: 0.65rem;
+            font-weight: 500;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .status-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: right;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .status-label {
+            color: #a0a0c0;
+            font-weight: 500;
+        }
+
+        .status-value {
+            color: white;
+            font-weight: 600;
+        }
+
+        .connection-status {
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .connected { background: rgba(76, 175, 80, 0.2); color: #4caf50; border: 1px solid #4caf50; }
+        .disconnected { background: rgba(244, 67, 54, 0.2); color: #f44336; border: 1px solid #f44336; }
+
+        /* انیمیشن‌ها */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(0, 180, 219, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 180, 219, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(0, 180, 219, 0.5); }
+        }
+
+        .pulse { animation: pulse 0.6s ease; }
+        .glow { animation: glow 1s ease; }
+
+        /* رسپانسیو */
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            .media-btn { width: 60px; height: 60px; font-size: 1.5rem; }
+            h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎵</div>
+            <h1>Media Controller Pro</h1>
+            <div class="subtitle">کنترل مستقیم رسانه - نسخه موبایل</div>
+        </div>
+
+        <!-- وضعیت اتصال -->
+        <div class="connection-status connected" id="connectionStatus">
+            🟢 متصل به سرور
+        </div>
+
+        <div class="media-controller">
+            <!-- ردیف اول - دکمه‌های اصلی -->
+            <div class="main-controls">
+                <a href="http://mediacontroller/api/trigger?button=PLAY" class="media-btn play-btn">
+                    ▶️
+                    <div class="btn-text">پخش</div>
+                </a>
+                <a href="http://mediacontroller/api/trigger?button=PAUSE" class="media-btn pause-btn">
+                    ⏸️
+                    <div class="btn-text">مکث</div>
+                </a>
+                <a href="http://mediacontroller/api/trigger?button=STOP" class="media-btn stop-btn">
+                    ⏹️
+                    <div class="btn-text">توقف</div>
+                </a>
+            </div>
+            
+            <!-- ردیف دوم - کنترل صدا -->
+            <div class="volume-controls">
+                <a href="http://mediacontroller/api/trigger?button=PREV" class="media-btn prev-btn">
+                    ⏮️
+                    <div class="btn-text">قبلی</div>
+                </a>
+                <a href="http://mediacontroller/api/trigger?button=MUTE" class="media-btn mute-btn">
+                    🔇
+                    <div class="btn-text">بی‌صدا</div>
+                </a>
+                <a href="http://mediacontroller/api/trigger?button=NEXT" class="media-btn next-btn">
+                    ⏭️
+                    <div class="btn-text">بعدی</div>
+                </a>
+            </div>
+            
+            <!-- ردیف سوم - ناوبری -->
+            <div class="nav-controls">
+                <a href="http://mediacontroller/api/trigger?button=VOLDOWN" class="media-btn voldown-btn">
+                    🔉
+                    <div class="btn-text">صدا-</div>
+                </a>
+                <div></div>
+                <a href="http://mediacontroller/api/trigger?button=VOLUP" class="media-btn volup-btn">
+                    🔊
+                    <div class="btn-text">صدا+</div>
+                </a>
+            </div>
+        </div>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span class="status-label">سرور:</span>
+                <span class="status-value">mediacontroller.local</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">وضعیت:</span>
+                <span class="status-value">فعال</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">نوع:</span>
+                <span class="status-value">هایپرلینک مستقیم</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // افزودن افکت به دکمه‌ها
+        document.querySelectorAll('.media-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // افکت بصری
+                this.classList.add('pulse', 'glow');
+                
+                // باز کردن در تب جدید (اختیاری)
+                // e.preventDefault();
+                // window.open(this.href, '_blank');
+                
+                // حذف افکت بعد از 1 ثانیه
+                setTimeout(() => {
+                    this.classList.remove('pulse', 'glow');
+                }, 1000);
+                
+                // نمایش نوتیفیکیشن
+                showNotification('دستور ارسال شد');
+            });
+        });
+
+        // نمایش نوتیفیکیشن
+        function showNotification(message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Media Controller', { body: message });
+            }
+        }
+
+        // درخواست مجوز نوتیفیکیشن
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // تست اتصال به سرور
+        async function testConnection() {
+            try {
+                const response = await fetch('http://mediacontroller/api/status', { 
+                    method: 'GET',
+                    timeout: 3000 
+                });
+                document.getElementById('connectionStatus').className = 'connection-status connected';
+                document.getElementById('connectionStatus').innerHTML = '🟢 متصل به سرور';
+            } catch(error) {
+                document.getElementById('connectionStatus').className = 'connection-status disconnected';
+                document.getElementById('connectionStatus').innerHTML = '🔴 قطع - سرور در دسترس نیست';
+            }
+        }
+
+        // تست اتصال هنگام بارگذاری
+        window.addEventListener('load', testConnection);
+    </script>
+</body>
+</html>
